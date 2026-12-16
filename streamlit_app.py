@@ -412,7 +412,7 @@ CITIES = {
             ("Bangalore Palace", 6, "Historic palace with beautiful architecture.", "Bangalore Palace"),
             ("Cubbon Park", 3, "Popular green park in the city centre.", "Cubbon Park Bangalore")
         ]
-    },
+    }},
     "Mysuru": {
         "description": "The cultural capital of Karnataka, famous for its royal heritage.",
         "image": "Mysore palace Karnataka",
