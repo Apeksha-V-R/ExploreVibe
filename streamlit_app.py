@@ -517,4 +517,4 @@ CITIES = {
         "foods": [
             ("Coorg Pandi Curry", 250, "A traditional Coorg-style pork curry.", "Coorg pandi curry"),
             ("Kadambuttu", 70,)
-        ]
+        ]}
