@@ -413,7 +413,7 @@ CITIES = {
             ("Cubbon Park", 3, "Popular green park in the city centre.", "Cubbon Park Bangalore")
         ]
     }},
-    "Mysuru": {
+"Mysuru": {
         "description": "The cultural capital of Karnataka, famous for its royal heritage.",
         "image": "Mysore palace Karnataka",
         "foods": [
