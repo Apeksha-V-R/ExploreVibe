@@ -498,4 +498,320 @@ def find_photo(search_term):
 
         for page in pages.values():
             info = page.get("imageinfo", [{}])[0]
-            return info.get("thumburl") or inf
+            return info.get("thumburl") or info.get("url")
+
+    except Exception:
+        return None
+
+    return None
+
+
+def show_photo(search_term, caption, width=None):
+    url = find_photo(search_term)
+    if url:
+        st.image(url, caption=caption, use_container_width=True)
+    else:
+        st.markdown(
+            f"🖼️ **{caption}** — {TXT['noresults']}"
+        )
+
+
+# ==========================================
+# APP DESIGN
+# ==========================================
+
+st.markdown("""
+<style>
+.stApp {
+    background: linear-gradient(135deg,#101d32,#173b49);
+    color: #fff5df;
+}
+.block-container {
+    max-width: 1250px;
+    padding-top: 1.5rem;
+}
+background: linear-gradient(120deg,#10243c,#176b70);
+    border: 1px solid #6aa99d;
+    padding: 40px 20px;
+    border-radius: 22px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+.hero h1 {
+    color: #fff0d5;
+    font-size: 48px;
+}
+.hero p {
+    color: #e0eee6;
+    font-size: 17px;
+}
+h1,h2,h3 {
+    color: #f5e8cc !important;
+}
+.info-card {
+    background: #20384a;
+    border: 1px solid #47736f;
+    padding: 18px;
+    border-radius: 15px;
+    margin-bottom: 12px;
+}
+.price {
+    color: #80ddc1;
+    font-weight: bold;
+}
+.stButton button {
+    background: #21877c;
+    color: white;
+    border-radius: 10px;
+    border: none;
+    padding: 10px 20px;
+}
+.stButton button:hover {
+    background: #35a394;
+    color: white;
+}
+</style>
+""", unsafe_allow_html=True)
+# ==========================================
+# HOME PAGE
+# ==========================================
+
+st.markdown("""
+<div class="hero">
+    <h1>🌍 ExploreVibe</h1>
+    <p>Discover Places • Taste Cultures • Create Memories</p>
+    <p>Explore Karnataka Your Way!</p>
+</div>
+""", unsafe_allow_html=True)
+
+language = st.selectbox(
+    "🌐 Choose your language / ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+    list(LANGUAGES.keys()),
+    index=0
+)
+
+TXT = LANGUAGES[language]
+
+st.markdown(
+    f"<h2 style='text-align:center'>{TXT['welcome']}</h2>",
+    unsafe_allow_html=True
+)
+st.markdown(
+    f"<p style='text-align:center'>{TXT['subtitle']}</p>",
+    unsafe_allow_html=True
+)
+
+st.markdown("---")
+
+# ==========================================
+# CITY SELECTION
+# ==========================================
+
+st.subheader("📍 " + TXT["city"])
+
+city_name = st.selectbox(
+    "Karnataka Destinations",
+    list(CITIES.keys())
+)
+
+city = CITIES[city_name]
+
+if st.button("✨ " + TXT["explore"], use_container_width=True):
+    st.session_state["explore_city"] = city_name
+
+if "explore_city" in st.session_state:
+    city_name = st.session_state["explore_city"]
+    city = CITIES[city_name]
+
+    st.markdown("---")
+
+    st.markdown(
+        f"""
+        <div class="info-card">
+            <h1>{city_name}</h1>
+            <h3>✨ {city['tag']}</h3>
+            <p>{city['description']}</p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    show_photo(
+        city_name + " Karnataka tourism landscape",
+        city_name + " – " + city["tag"]
+    )
+
+    # ======================================
+    # CONTENT TABS
+    # ======================================
+
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "🏞️ " + TXT["places"],
+        "🍽️ " + TXT["food"],
+        "🏨 " + TXT["stay"],
+        "🧭 " + TXT["planner"]
+    ])
+
+    # ======================================
+    # NEARBY PLACES
+    # ======================================
+
+    with tab1:
+        st.subheader("📍 " + TXT["places"])
+
+        for place, distance, description in city["places"]:
+            with st.container():
+                st.markdown(
+                    f"""
+                    <div class="info-card">
+                        <h3>📍 {place}</h3>
+                        <p>{description}</p>
+                        <p class="price">
+                            {TXT['distance']}: {distance} km
+                        </p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+                show_photo(
+                    place + " Karnataka India",
+                    place
+                )
+
+        st.caption(
+            "Distances are approximate from the city centre and may vary by route."
+        )
+        # ======================================
+    # FAMOUS FOOD
+    # ======================================
+
+    with tab2:
+        st.subheader("🍽️ " + TXT["food"])
+
+        for food, low, high, description in city["foods"]:
+            with st.container():
+                st.markdown(
+                    f"""
+                    <div class="info-card">
+                        <h3>🍴 {food}</h3>
+                        <p>{description}</p>
+                        <p class="price">
+                            {TXT['price']}: ₹{low} – ₹{high}
+                        </p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+                show_photo(
+                    food + " Indian food dish",
+                    food
+                )
+
+        st.caption(TXT["foodnote"])
+
+    # ======================================
+    # ACCOMMODATION
+    # ======================================
+
+    with tab3:
+        st.subheader("🏨 " + TXT["stay"])
+
+        for name, price in city["stays"]:
+            st.markdown(
+                f"""
+                <div class="info-card">
+                    <h3>🛏️ {name}</h3>
+                    <p class="price">
+                        {TXT['pernight']}: {price}
+                    </p>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+        st.info(TXT["staynote"])
+
+    # ======================================
+    # TRAVEL PLANNER
+    # ======================================
+
+    with tab4:
+        st.subheader("🧭 " + TXT["planner"])
+
+        travellers = st.number_input(
+            TXT["travellers"],
+            min_value=1,
+            max_value=20,
+            value=2
+        )
+
+        days = st.number_input(
+            TXT["days"],
+            min_value=1,
+            max_value=15,
+            value=2
+        )
+
+        budget = st.number_input(
+            TXT["budget"],
+            min_value=500,
+            max_value=500000,
+            value=5000,
+            step=500
+        )
+
+        places = st.multiselect(
+            TXT["places"],
+            [p[0] for p in city["places"]]
+        )
+
+        foods = st.multiselect(
+            TXT["food"],
+            [f[0] for f in city["foods"]]
+        )
+
+        if st.button("🚀 " + TXT["create]):
+                     st.success(TXT["success"])
+
+            st.markdown(f"""
+            ### 🌍 ExploreVibe Travel Plan
+
+            **Destination:** {city_name}
+
+            **Travellers:** {travellers}
+
+            **Days:** {days}
+
+            **Total Budget:** ₹{budget:,}
+            """)
+
+            st.write("### 📍 Selected Places")
+            for p in places:
+                st.write("•", p)
+
+            st.write("### 🍽️ Selected Foods")
+            for f in foods:
+                st.write("•", f)
+
+            st.info(
+                "This is a basic trip plan. Actual travel and accommodation costs should be checked before booking."
+            )
+
+else:
+    st.info(TXT["selectcity"])
+
+# ==========================================
+# FOOTER
+# ==========================================
+
+st.markdown("---")
+
+st.markdown("""
+<div style="text-align:center;padding:20px">
+    <h2>🌍 ExploreVibe</h2>
+    <p>Explore More. Experience More.</p>
+    <p>Made with ❤️ using Python and Streamlit</p>
+    <p>Karnataka Tourism Discovery Platform</p>
+</div>
+""", unsafe_allow_html=True)
+                     
