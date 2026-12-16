@@ -770,7 +770,7 @@ if "explore_city" in st.session_state:
             [f[0] for f in city["foods"]]
         )
 
-        if st.button("🚀 " + TXT["create]):
+        if st.button("🚀 " + TXT["create"]):
                      st.success(TXT["success"])
 
             st.markdown(f"""
