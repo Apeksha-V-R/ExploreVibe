@@ -773,7 +773,7 @@ if "explore_city" in st.session_state:
         if st.button("🚀 " + TXT["create"]):
                      st.success(TXT["success"])
 
-            st.markdown(f"""
+                    st.markdown(f"""
             ### 🌍 ExploreVibe Travel Plan
 
             **Destination:** {city_name}
