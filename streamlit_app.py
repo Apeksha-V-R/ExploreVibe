@@ -773,7 +773,7 @@ if "explore_city" in st.session_state:
         if st.button("🚀 " + TXT["create"]):
                      st.success(TXT["success"])
 
-                    st.markdown(f"""
+                     st.markdown(f"""
             ### 🌍 ExploreVibe Travel Plan
 
             **Destination:** {city_name}
@@ -785,20 +785,20 @@ if "explore_city" in st.session_state:
             **Total Budget:** ₹{budget:,}
             """)
 
-            st.write("### 📍 Selected Places")
-            for p in places:
-                st.write("•", p)
+                   st.write("### 📍 Selected Places")
+                   for p in places:
+                      st.write("•", p)
 
-            st.write("### 🍽️ Selected Foods")
-            for f in foods:
-                st.write("•", f)
+                    st.write("### 🍽️ Selected Foods")
+                    for f in foods:
+                         st.write("•", f)
 
-            st.info(
+                          st.info(
                 "This is a basic trip plan. Actual travel and accommodation costs should be checked before booking."
             )
 
-else:
-    st.info(TXT["selectcity"])
+       else:
+          st.info(TXT["selectcity"])
 
 # ==========================================
 # FOOTER
