@@ -1,520 +1,506 @@
 
 import streamlit as st
-from urllib.parse import quote
 
-# =====================================================
-# EXPLOREVIBE - SMART MULTILINGUAL TOURISM APPLICATION
-# =====================================================
+# ==========================================
+# EXPLOREVIBE - KARNATAKA TRAVEL GUIDE
+# ==========================================
 
 st.set_page_config(
-    page_title="ExploreVibe | Discover More",
+    page_title="ExploreVibe",
     page_icon="🌍",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# ---------------- CUSTOM DESIGN -----------------------
+# ==========================================
+# DESIGN
+# ==========================================
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
-
 .stApp {
-    background: #F5F1E8;
-    color: #14243D;
-    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg, #101d32, #172d3b);
+    color: #fff7e8;
 }
-[data-testid="stHeader"] {
-    background: rgba(245,241,232,0.95);
-}
-h1, h2, h3 {
-    font-family: 'Playfair Display', serif !important;
-    color: #14243D;
+.block-container {
+    padding-top: 2rem;
+    max-width: 1200px;
 }
 .hero {
-    background: linear-gradient(110deg, rgba(10,25,48,.94), rgba(15,92,91,.78)),
-    url("https://loremflickr.com/1600/700/indian,tourism,landscape");
-    background-size: cover;
-    background-position: center;
-    padding: 55px 35px;
+    background: linear-gradient(120deg, #10243c, #176b70);
+    padding: 38px 25px;
     border-radius: 22px;
-    color: white;
-    margin: 12px 0 25px 0;
+    text-align: center;
+    border: 1px solid #4b9b94;
+    margin-bottom: 25px;
 }
 .hero h1 {
-    color: white !important;
+    color: #fff1d6;
     font-size: 48px;
 }
 .hero p {
-    color: #F5F1E8;
+    color: #d6e9e4;
     font-size: 17px;
 }
-.eyebrow {
-    color: #7ED6C3;
-    letter-spacing: 3px;
-    font-size: 12px;
-    font-weight: 700;
-}
-.section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 27px;
-    color: #14243D;
-    margin-top: 22px;
-}
 .info-card {
-    background: white;
-    padding: 17px;
+    background: #20384a;
+    border: 1px solid #47736f;
+    padding: 18px;
     border-radius: 15px;
-    border: 1px solid #E5E0D6;
     margin-bottom: 12px;
-    min-height: 105px;
 }
 .price {
-    color: #087E78;
-    font-weight: 700;
-    font-size: 18px;
+    color: #75d6bd;
+    font-weight: bold;
 }
-.distance {
-    color: #087E78;
-    font-weight: 700;
+h1, h2, h3 {
+    color: #f5e8cc !important;
 }
-.small-muted {
-    color: #777F89;
-    font-size: 13px;
-}
-div.stButton > button {
-    background: #087E78;
+.stButton button {
+    background: #23877e;
     color: white;
-    border: none;
     border-radius: 10px;
-    min-height: 42px;
-    font-weight: 600;
-}
-div.stButton > button:hover {
-    background: #14243D;
-    color: white;
     border: none;
 }
-div[data-baseweb="select"] > div {
-    border-radius: 10px;
-}
-.stTabs [data-baseweb="tab-list"] {
-    gap: 8px;
-}
-.stTabs [data-baseweb="tab"] {
-    background: #E8E3D9;
-    border-radius: 9px;
-    padding: 10px 16px;
-}
-.stTabs [aria-selected="true"] {
-    background: #087E78 !important;
-    color: white !important;
-}
-.footer {
-    background: #14243D;
+.stButton button:hover {
+    background: #35a394;
     color: white;
-    padding: 25px;
-    border-radius: 15px;
-    text-align: center;
-    margin-top: 35px;
 }
-@media (max-width: 600px) {
-    .hero { padding: 30px 20px; }
-    .hero h1 { font-size: 34px; }
+label, .stMarkdown, p {
+    color: #fff7e8;
+}
+div[data-baseweb="select"] {
+    background-color: #fff7e8;
+    border-radius: 8px;
+}
+hr {
+    border-color: #47736f;
 }
 </style>
 """, unsafe_allow_html=True)
 
+# ==========================================
+# LANGUAGE
+# ==========================================
 
-# ---------------- LANGUAGE SETTINGS -------------------
+language = st.selectbox(
+    "🌐 Choose your language / ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+    ["English", "ಕನ್ನಡ"]
+)
 
-LANGUAGES = {
-    "English": "English",
-    "ಕನ್ನಡ": "Kannada",
-    "हिन्दी": "Hindi",
-    "日本語": "Japanese",
-    "Русский": "Russian",
-    "Deutsch": "German",
-    "中文": "Chinese"
-}
+kn = language == "ಕನ್ನಡ"
 
-TEXT = {
-    "English": {
-        "welcome": "Discover Places. Taste Cultures. Explore More.",
-        "tag": "YOUR WORLD, YOUR LANGUAGE, YOUR JOURNEY",
-        "intro": "Discover famous food, beautiful destinations and local experiences across Karnataka.",
-        "language": "Choose Your Language",
-        "city": "Select Your City",
-        "food": "Famous Foods",
-        "places": "Nearby Places",
-        "rooms": "Stay & Accommodation",
-        "maps": "Explore on Google Maps",
-        "about_food": "Discover the taste of this city's local cuisine.",
-        "about_places": "Discover beautiful destinations around this city.",
-        "about_rooms": "Find a comfortable stay for your journey.",
-        "price": "Approximate price",
-        "distance": "Approximate distance",
-        "details": "Details",
-        "select": "Select",
-        "selected": "Selected",
-        "home": "Your travel journey starts here.",
-        "city_info": "Discover the city",
-        "food_note": "Prices are indicative estimates and may vary by restaurant.",
-        "distance_note": "Distances are approximate from the city centre.",
-        "room_note": "Room prices are sample estimates and vary by season and property.",
-        "food_tab": "Food",
-        "places_tab": "Places",
-        "rooms_tab": "Rooms",
-        "map_tab": "Map",
-        "welcome_city": "Explore",
-        "room_type": "Room type",
-        "book": "Select this room",
-        "room_selected": "You selected this room!",
-        "search": "Choose a destination",
-        "footer": "Made for explorers, food lovers and curious travellers.",
-        "all_cities": "Explore Karnataka",
-        "city_count": "15 destinations to discover"
+def T(english, kannada):
+    return kannada if kn else english
+
+# ==========================================
+# CITY DATABASE
+# Distances are approximate from city centre.
+# Food prices are estimated per serving.
+# ==========================================
+
+cities = {
+    "Ramanagara": {
+        "emoji": "⛰️",
+        "tag": "Silk City",
+        "tag_kn": "ರೇಷ್ಮೆ ನಗರ",
+        "description": "Explore rocky hills, nature, temples and local Karnataka food.",
+        "description_kn": "ಬಂಡೆ ಬೆಟ್ಟಗಳು, ಪ್ರಕೃತಿ, ದೇವಾಲಯಗಳು ಮತ್ತು ಕರ್ನಾಟಕದ ಸ್ಥಳೀಯ ಆಹಾರವನ್ನು ಅನ್ವೇಷಿಸಿ.",
+        "places": [
+            ("Ramadevara Betta", "ರಾಮದೇವರ ಬೆಟ್ಟ", "Hill and nature destination", "ಬೆಟ್ಟ ಮತ್ತು ಪ್ರಕೃತಿ ತಾಣ", 4),
+            ("Janapada Loka", "ಜನಪದ ಲೋಕ", "Folk culture museum", "ಜಾನಪದ ಸಂಸ್ಕೃತಿ ವಸ್ತುಸಂಗ್ರಹಾಲಯ", 3),
+            ("Mekedatu", "ಮೇಕೆದಾಟು", "Scenic river destination", "ಸುಂದರ ನದಿ ತಾಣ", 35),
+            ("Channapatna", "ಚನ್ನಪಟ್ಟಣ", "Traditional wooden toys", "ಸಾಂಪ್ರದಾಯಿಕ ಮರದ ಆಟಿಕೆಗಳು", 15),
+            ("Kanva Reservoir", "ಕಣ್ವ ಜಲಾಶಯ", "Peaceful reservoir", "ಶಾಂತ ಜಲಾಶಯ", 15)
+        ],
+        "foods": [
+            ("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional finger millet dish", "ಸಾಂಪ್ರದಾಯಿಕ ರಾಗಿ ಆಹಾರ", 40, 70),
+            ("Bisi Bele Bath", "ಬಿಸಿ ಬೇಳೆ ಬಾತ್", "Rice, lentils and vegetables", "ಅನ್ನ, ಬೇಳೆ ಮತ್ತು ತರಕಾರಿಗಳು", 40, 80),
+            ("Thatte Idli", "ತಟ್ಟೆ ಇಡ್ಲಿ", "Soft large idli", "ಮೃದುವಾದ ದೊಡ್ಡ ಇಡ್ಲಿ", 30, 60),
+            ("Masala Dosa", "ಮಸಾಲೆ ದೋಸೆ", "Crispy dosa with potato filling", "ಆಲೂಗಡ್ಡೆ ಮಸಾಲೆಯ ದೋಸೆ", 40, 90),
+            ("Maddur Vada", "ಮದ್ದೂರು ವಡೆ", "Crispy onion snack", "ಗರಿಗರಿಯಾದ ಈರುಳ್ಳಿ ತಿಂಡಿ", 15, 30),
+            ("Filter Coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ", "Traditional South Indian coffee", "ದಕ್ಷಿಣ ಭಾರತದ ಸಾಂಪ್ರದಾಯಿಕ ಕಾಫಿ", 15, 35)
+        ],
+        "stays": [
+            ("Budget lodges", "ಕಡಿಮೆ ದರದ ವಸತಿಗೃಹಗಳು", "₹700–₹1,500"),
+            ("Family hotels", "ಕುಟುಂಬ ಹೋಟೆಲ್‌ಗಳು", "₹1,500–₹3,000"),
+            ("Resorts near nature", "ಪ್ರಕೃತಿಯ ಸಮೀಪದ ರೆಸಾರ್ಟ್‌ಗಳು", "₹2,500–₹5,000")
+        ]
     },
-    "ಕನ್ನಡ": {
-        "welcome": "ಸ್ಥಳಗಳನ್ನು ಅನ್ವೇಷಿಸಿ. ಆಹಾರದ ರುಚಿ ಸವಿಯಿರಿ.",
-        "tag": "ನಿಮ್ಮ ಭಾಷೆ, ನಿಮ್ಮ ಪ್ರಯಾಣ",
-        "intro": "ಕರ್ನಾಟಕದ ಪ್ರಸಿದ್ಧ ಆಹಾರ, ಸುಂದರ ಸ್ಥಳಗಳು ಮತ್ತು ಪ್ರವಾಸಿ ತಾಣಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
-        "language": "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-        "city": "ನಿಮ್ಮ ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-        "food": "ಪ್ರಸಿದ್ಧ ಆಹಾರಗಳು",
-        "places": "ಹತ್ತಿರದ ಪ್ರವಾಸಿ ಸ್ಥಳಗಳು",
-        "rooms": "ವಸತಿ ಮತ್ತು ಕೊಠಡಿಗಳು",
-        "maps": "ಗೂಗಲ್ ಮ್ಯಾಪ್ಸ್‌ನಲ್ಲಿ ನೋಡಿ",
-        "about_food": "ಈ ನಗರದ ಸ್ಥಳೀಯ ಆಹಾರದ ರುಚಿಯನ್ನು ತಿಳಿಯಿರಿ.",
-        "about_places": "ಈ ನಗರದ ಸುಂದರ ಪ್ರವಾಸಿ ಸ್ಥಳಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
-        "about_rooms": "ನಿಮ್ಮ ಪ್ರಯಾಣಕ್ಕೆ ಆರಾಮದಾಯಕ ವಸತಿ ಹುಡುಕಿ.",
-        "price": "ಅಂದಾಜು ಬೆಲೆ",
-        "distance": "ಅಂದಾಜು ದೂರ",
-        "details": "ವಿವರಗಳು",
-        "select": "ಆಯ್ಕೆಮಾಡಿ",
-        "selected": "ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
-        "home": "ನಿಮ್ಮ ಪ್ರಯಾಣ ಇಲ್ಲಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.",
-        "city_info": "ನಗರವನ್ನು ಅನ್ವೇಷಿಸಿ",
-        "food_note": "ಬೆಲೆಗಳು ಅಂದಾಜು ಮಾತ್ರ.",
-        "distance_note": "ದೂರವು ನಗರದ ಕೇಂದ್ರದಿಂದ ಅಂದಾಜು ಮಾಡಲಾಗಿದೆ.",
-        "room_note": "ಕೊಠಡಿ ಬೆಲೆಗಳು ಅಂದಾಜು ಮಾತ್ರ.",
-        "food_tab": "ಆಹಾರ",
-        "places_tab": "ಸ್ಥಳಗಳು",
-        "rooms_tab": "ಕೊಠಡಿಗಳು",
-        "map_tab": "ನಕ್ಷೆ",
-        "welcome_city": "ಅನ್ವೇಷಿಸಿ",
-        "room_type": "ಕೊಠಡಿ ಪ್ರಕಾರ",
-        "book": "ಈ ಕೊಠಡಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-        "room_selected": "ನೀವು ಈ ಕೊಠಡಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿದ್ದೀರಿ!",
-        "search": "ಗಮ್ಯಸ್ಥಾನ ಆಯ್ಕೆಮಾಡಿ",
-        "footer": "ಪ್ರಯಾಣಿಕರು ಮತ್ತು ಆಹಾರ ಪ್ರಿಯರಿಗಾಗಿ.",
-        "all_cities": "ಕರ್ನಾಟಕವನ್ನು ಅನ್ವೇಷಿಸಿ",
-        "city_count": "ಅನ್ವೇಷಿಸಲು 15 ನಗರಗಳು"
+
+    "Pavagada": {
+        "emoji": "🌄",
+        "tag": "Heritage & Hills",
+        "tag_kn": "ಪಾರಂಪರಿಕ ತಾಣಗಳು ಮತ್ತು ಬೆಟ್ಟಗಳು",
+        "description": "Discover historic places, temples and peaceful countryside.",
+        "description_kn": "ಐತಿಹಾಸಿಕ ಸ್ಥಳಗಳು, ದೇವಾಲಯಗಳು ಮತ್ತು ಶಾಂತ ಗ್ರಾಮೀಣ ಪ್ರದೇಶಗಳನ್ನು ನೋಡಿ.",
+        "places": [
+            ("Pavagada Fort", "ಪಾವಗಡ ಕೋಟೆ", "Historic hill fort", "ಐತಿಹಾಸಿಕ ಬೆಟ್ಟದ ಕೋಟೆ", 2),
+            ("Shani Temple", "ಶನಿ ದೇವಾಲಯ", "Popular temple", "ಪ್ರಸಿದ್ಧ ದೇವಾಲಯ", 3),
+            ("Nagalamadike", "ನಾಗಲಮಡಿಕೆ", "Temple destination", "ದೇವಾಲಯದ ತಾಣ", 12),
+            ("Pavagada Solar Park", "ಪಾವಗಡ ಸೌರ ಉದ್ಯಾನ", "Large solar energy park", "ದೊಡ್ಡ ಸೌರ ವಿದ್ಯುತ್ ಉದ್ಯಾನ", 15),
+            ("Penukonda Fort", "ಪೆನುಕೊಂಡ ಕೋಟೆ", "Historic fort in nearby Andhra Pradesh", "ಆಂಧ್ರ ಪ್ರದೇಶದ ಸಮೀಪದ ಐತಿಹಾಸಿಕ ಕೋಟೆ", 45)
+        ],
+        "foods": [
+            ("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional millet food", "ಸಾಂಪ್ರದಾಯಿಕ ರಾಗಿ ಆಹಾರ", 35, 70),
+            ("Jolada Rotti", "ಜೋಳದ ರೊಟ್ಟಿ", "Traditional jowar bread", "ಸಾಂಪ್ರದಾಯಿಕ ಜೋಳದ ರೊಟ್ಟಿ", 40, 80),
+            ("Benne Dosa", "ಬೆಣ್ಣೆ ದೋಸೆ", "Butter dosa", "ಬೆಣ್ಣೆ ದೋಸೆ", 40, 90),
+            ("Idli Vada", "ಇಡ್ಲಿ ವಡೆ", "South Indian breakfast", "ದಕ್ಷಿಣ ಭಾರತದ ಉಪಹಾರ", 30, 60),
+            ("Puliyogare", "ಪುಳಿಯೋಗರೆ", "Tamarind rice", "ಹುಣಸೆಹಣ್ಣಿನ ಅನ್ನ", 30, 60),
+            ("Holige", "ಹೋಳಿಗೆ", "Sweet stuffed flatbread", "ಸಿಹಿ ತುಂಬಿದ ರೊಟ್ಟಿ", 25, 50)
+        ],
+        "stays": [
+            ("Budget lodges", "ಕಡಿಮೆ ದರದ ವಸತಿಗೃಹಗಳು", "₹600–₹1,200"),
+            ("Standard hotels", "ಸಾಮಾನ್ಯ ಹೋಟೆಲ್‌ಗಳು", "₹1,000–₹2,000"),
+            ("Family accommodation", "ಕುಟುಂಬ ವಸತಿ", "₹1,500–₹2,500")
+        ]
     },
-    "हिन्दी": {
-        "welcome": "नई जगहें खोजें। नए स्वाद चखें।",
-        "tag": "आपकी भाषा, आपकी यात्रा",
-        "intro": "कर्नाटक के प्रसिद्ध भोजन, खूबसूरत जगहों और पर्यटन स्थलों को खोजें।",
-        "language": "अपनी भाषा चुनें",
-        "city": "अपना शहर चुनें",
-        "food": "प्रसिद्ध भोजन",
-        "places": "आस-पास के पर्यटन स्थल",
-        "rooms": "रहने की सुविधा",
-        "maps": "गूगल मैप्स पर देखें",
-        "about_food": "इस शहर के स्थानीय भोजन का स्वाद जानें।",
-        "about_places": "इस शहर के खूबसूरत पर्यटन स्थलों को खोजें।",
-        "about_rooms": "अपनी यात्रा के लिए आरामदायक कमरा चुनें।",
-        "price": "अनुमानित कीमत",
-        "distance": "अनुमानित दूरी",
-        "details": "विवरण",
-        "select": "चुनें",
-        "selected": "चुना गया",
-        "home": "आपकी यात्रा यहाँ से शुरू होती है।",
-        "city_info": "शहर को जानें",
-        "food_note": "कीमतें अनुमानित हैं।",
-        "distance_note": "दूरी शहर के केंद्र से अनुमानित है।",
-        "room_note": "कमरे की कीमतें अनुमानित हैं।",
-        "food_tab": "भोजन",
-        "places_tab": "स्थान",
-        "rooms_tab": "कमरे",
-        "map_tab": "नक्शा",
-        "welcome_city": "खोजें",
-        "room_type": "कमरे का प्रकार",
-        "book": "यह कमरा चुनें",
-        "room_selected": "आपने यह कमरा चुना है!",
-        "search": "गंतव्य चुनें",
-        "footer": "यात्रियों और खाने के शौकीनों के लिए।",
-        "all_cities": "कर्नाटक की खोज करें",
-        "city_count": "खोजने के लिए 15 शहर"
+
+    "Shivamogga": {
+        "emoji": "🌿",
+        "tag": "Gateway to Malnad",
+        "tag_kn": "ಮಲೆನಾಡಿನ ಹೆಬ್ಬಾಗಿಲು",
+        "description": "Experience waterfalls, forests, greenery and Malnad cuisine.",
+        "description_kn": "ಜಲಪಾತಗಳು, ಕಾಡುಗಳು, ಹಸಿರು ಪರಿಸರ ಮತ್ತು ಮಲೆನಾಡಿನ ಆಹಾರವನ್ನು ಅನುಭವಿಸಿ.",
+        "places": [
+            ("Jog Falls", "ಜೋಗ ಜಲಪಾತ", "Famous waterfall", "ಪ್ರಸಿದ್ಧ ಜಲಪಾತ", 100),
+            ("Sakrebailu Elephant Camp", "ಸಕ್ರೆಬೈಲು ಆನೆ ಶಿಬಿರ", "Elephant conservation centre", "ಆನೆ ಸಂರಕ್ಷಣಾ ಕೇಂದ್ರ", 14),
+            ("Gajanur Dam", "ಗಾಜನೂರು ಅಣೆಕಟ್ಟು", "Scenic dam", "ಸುಂದರ ಅಣೆಕಟ್ಟು", 12),
+            ("Tyavarekoppa Lion Safari", "ತ್ಯಾವರೆಕೊಪ್ಪ ಸಿಂಹ ಸಫಾರಿ", "Wildlife safari park", "ವನ್ಯಜೀವಿ ಸಫಾರಿ ಉದ್ಯಾನ", 10),
+            ("Keladi", "ಕೆಳದಿ", "Historic heritage site", "ಐತಿಹಾಸಿಕ ಪಾರಂಪರಿಕ ತಾಣ", 75)
+        ],
+        "foods": [
+            ("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Rice flour flatbread", "ಅಕ್ಕಿ ಹಿಟ್ಟಿನ ರೊಟ್ಟಿ", 30, 60),
+            ("Neer Dosa", "ನೀರ್ ದೋಸೆ", "Soft rice crepe", "ಮೃದುವಾದ ಅಕ್ಕಿ ದೋಸೆ", 30, 60),
+            ("Malnad Chicken", "ಮಲೆನಾಡು ಚಿಕನ್", "Regional chicken preparation", "ಮಲೆನಾಡಿನ ಶೈಲಿಯ ಚಿಕನ್", 120, 220),
+            ("Kadle Saaru", "ಕಡಲೆ ಸಾರು", "Traditional chickpea curry", "ಕಡಲೆಕಾಳಿನ ಸಾರು", 50, 90),
+            ("Pathrode", "ಪತ್ರೋಡೆ", "Colocasia leaf dish", "ಕೆಸುವಿನ ಎಲೆಯ ಖಾದ್ಯ", 40, 80),
+            ("Holige", "ಹೋಳಿಗೆ", "Sweet traditional dish", "ಸಾಂಪ್ರದಾಯಿಕ ಸಿಹಿ ಖಾದ್ಯ", 25, 50)
+        ],
+        "stays": [
+            ("Budget hotels", "ಕಡಿಮೆ ದರದ ಹೋಟೆಲ್‌ಗಳು", "₹800–₹1,500"),
+            ("Family hotels", "ಕುಟುಂಬ ಹೋಟೆಲ್‌ಗಳು", "₹1,500–₹3,000"),
+            ("Nature resorts", "ಪ್ರಕೃತಿ ರೆಸಾರ್ಟ್‌ಗಳು", "₹3,000–₹6,000")
+        ]
     },
-    "日本語": {
-        "welcome": "新しい場所を発見し、食文化を楽しもう。",
-        "tag": "あなたの言語、あなたの旅",
-        "intro": "カルナータカ州の料理や美しい観光地を発見しましょう。",
-        "language": "言語を選択",
-        "city": "都市を選択",
-        "food": "有名な料理",
-        "places": "近くの観光地",
-        "rooms": "宿泊施設",
-        "maps": "Googleマップで見る",
-        "about_food": "この街の地元料理を発見しましょう。",
-        "about_places": "この街の美しい観光地を見つけましょう。",
-        "about_rooms": "旅行に最適な宿泊施設を選びましょう。",
-        "price": "おおよその価格",
-        "distance": "おおよその距離",
-        "details": "詳細",
-        "select": "選択",
-        "selected": "選択済み",
-        "home": "旅はここから始まります。",
-        "city_info": "街を探索",
-        "food_note": "価格は目安です。",
-        "distance_note": "距離は市内中心部からの概算です。",
-        "room_note": "宿泊料金は目安です。",
-        "food_tab": "料理",
-        "places_tab": "観光地",
-        "rooms_tab": "客室",
-        "map_tab": "地図",
-        "welcome_city": "探索する",
-        "room_type": "部屋の種類",
-        "book": "この部屋を選択",
-        "room_selected": "この部屋を選択しました！",
-        "search": "目的地を選択",
-        "footer": "旅行好きと食べ物好きのために。",
-        "all_cities": "カルナータカを探索",
-        "city_count": "15都市を探索"
+
+    "Madikeri": {
+        "emoji": "🌳",
+        "tag": "Scotland of Karnataka",
+        "tag_kn": "ಕರ್ನಾಟಕದ ಸ್ಕಾಟ್ಲೆಂಡ್",
+        "description": "Enjoy coffee plantations, misty hills and Coorg cuisine.",
+        "description_kn": "ಕಾಫಿ ತೋಟಗಳು, ಮಂಜಿನ ಬೆಟ್ಟಗಳು ಮತ್ತು ಕೊಡಗಿನ ಆಹಾರವನ್ನು ಆನಂದಿಸಿ.",
+        "places": [
+            ("Abbey Falls", "ಅಬ್ಬೆ ಜಲಪಾತ", "Beautiful waterfall", "ಸುಂದರ ಜಲಪಾತ", 8),
+            ("Raja's Seat", "ರಾಜಾಸೀಟ್", "Sunset viewpoint", "ಸೂರ್ಯಾಸ್ತದ ವೀಕ್ಷಣಾ ಸ್ಥಳ", 1),
+            ("Madikeri Fort", "ಮಡಿಕೇರಿ ಕೋಟೆ", "Historic fort", "ಐತಿಹಾಸಿಕ ಕೋಟೆ", 1),
+            ("Mandalpatti", "ಮಂಡಲಪಟ್ಟಿ", "Mountain viewpoint", "ಬೆಟ್ಟದ ವೀಕ್ಷಣಾ ಸ್ಥಳ", 18),
+            ("Omkareshwara Temple", "ಓಂಕಾರೇಶ್ವರ ದೇವಸ್ಥಾನ", "Historic temple", "ಐತಿಹಾಸಿಕ ದೇವಸ್ಥಾನ", 1)
+        ],
+        "foods": [
+            ("Kadambuttu", "ಕಡಂಬಟ್ಟು", "Steamed rice balls", "ಆವಿಯಲ್ಲಿ ಬೇಯಿಸಿದ ಅಕ್ಕಿ ಉಂಡೆಗಳು", 50, 90),
+            ("Pandi Curry", "ಪಂದಿ ಕರಿ", "Traditional Coorg pork curry", "ಕೊಡಗಿನ ಸಾಂಪ್ರದಾಯಿಕ ಹಂದಿ ಮಾಂಸದ ಕರಿ", 180, 300),
+            ("Akki Rotti", "ಅಕ್ಕಿ ರೊಟ್ಟಿ", "Rice flour flatbread", "ಅಕ್ಕಿ ಹಿಟ್ಟಿನ ರೊಟ್ಟಿ", 30, 60),
+            ("Coorgi Chicken Curry", "ಕೊಡವ ಚಿಕನ್ ಕರಿ", "Coorg-style chicken curry", "ಕೊಡಗಿನ ಶೈಲಿಯ ಚಿಕನ್ ಕರಿ", 140, 250),
+            ("Bamboo Shoot Curry", "ಬಿದಿರಿನ ಮೊಳಕೆ ಸಾರು", "Local bamboo shoot dish", "ಸ್ಥಳೀಯ ಬಿದಿರಿನ ಮೊಳಕೆಯ ಖಾದ್ಯ", 80, 150),
+            ("Coffee", "ಕಾಫಿ", "Fresh local coffee", "ತಾಜಾ ಸ್ಥಳೀಯ ಕಾಫಿ", 25, 60)
+        ],
+        "stays": [
+            ("Budget homestays", "ಕಡಿಮೆ ದರದ ಹೋಂಸ್ಟೇಗಳು", "₹1,000–₹2,000"),
+            ("Coffee estate stays", "ಕಾಫಿ ತೋಟದ ವಸತಿ", "₹2,000–₹4,000"),
+            ("Luxury resorts", "ಐಷಾರಾಮಿ ರೆಸಾರ್ಟ್‌ಗಳು", "₹4,000–₹8,000")
+        ]
     },
-    "Русский": {
-        "welcome": "Открывайте места. Пробуйте новые вкусы.",
-        "tag": "ВАШ ЯЗЫК, ВАШЕ ПУТЕШЕСТВИЕ",
-        "intro": "Откройте знаменитую еду и красивые места Карнатаки.",
-        "language": "Выберите язык",
-        "city": "Выберите город",
-        "food": "Популярная еда",
-        "places": "Ближайшие достопримечательности",
-        "rooms": "Проживание",
-        "maps": "Открыть Google Карты",
-        "about_food": "Откройте местную кухню этого города.",
-        "about_places": "Посетите красивые места этого города.",
-        "about_rooms": "Найдите комфортное жильё для поездки.",
-        "price": "Примерная цена",
-        "distance": "Примерное расстояние",
-        "details": "Подробности",
-        "select": "Выбрать",
-        "selected": "Выбрано",
-        "home": "Ваше путешествие начинается здесь.",
-        "city_info": "Исследуйте город",
-        "food_note": "Цены являются приблизительными.",
-        "distance_note": "Расстояние рассчитано от центра города.",
-        "room_note": "Стоимость проживания приблизительная.",
-        "food_tab": "Еда",
-        "places_tab": "Места",
-        "rooms_tab": "Номера",
-        "map_tab": "Карта",
-        "welcome_city": "Исследовать",
-        "room_type": "Тип номера",
-        "book": "Выбрать этот номер",
-        "room_selected": "Вы выбрали этот номер!",
-        "search": "Выберите направление",
-        "footer": "Для путешественников и любителей еды.",
-        "all_cities": "Исследуйте Карнатаку",
-        "city_count": "15 городов для открытия"
+
+    "Mysuru": {
+        "emoji": "🏰",
+        "tag": "City of Palaces",
+        "tag_kn": "ಅರಮನೆಗಳ ನಗರ",
+        "description": "Explore royal heritage, beautiful gardens and Mysore sweets.",
+        "description_kn": "ರಾಜಮನೆತನದ ಪರಂಪರೆ, ಸುಂದರ ಉದ್ಯಾನಗಳು ಮತ್ತು ಮೈಸೂರು ಸಿಹಿತಿಂಡಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
+        "places": [
+            ("Mysore Palace", "ಮೈಸೂರು ಅರಮನೆ", "Royal palace", "ರಾಜಮನೆತನದ ಅರಮನೆ", 2),
+            ("Chamundi Hills", "ಚಾಮುಂಡಿ ಬೆಟ್ಟ", "Temple and city viewpoint", "ದೇವಾಲಯ ಮತ್ತು ನಗರದ ನೋಟ", 13),
+            ("Brindavan Gardens", "ಬೃಂದಾವನ ಉದ್ಯಾನ", "Famous garden", "ಪ್ರಸಿದ್ಧ ಉದ್ಯಾನ", 21),
+            ("St. Philomena's Church", "ಸೇಂಟ್ ಫಿಲೋಮಿನಾ ಚರ್ಚ್", "Historic church", "ಐತಿಹಾಸಿಕ ಚರ್ಚ್", 3),
+            ("Mysore Zoo", "ಮೈಸೂರು ಮೃಗಾಲಯ", "Zoological garden", "ಪ್ರಾಣಿ ಸಂಗ್ರಹಾಲಯ", 2)
+        ],
+        "foods": [
+            ("Mysore Masala Dosa", "ಮೈಸೂರು ಮಸಾಲೆ ದೋಸೆ", "Famous spicy dosa", "ಪ್ರಸಿದ್ಧ ಖಾರವಾದ ದೋಸೆ", 50, 100),
+            ("Mysore Pak", "ಮೈಸೂರು ಪಾಕ್", "Traditional sweet", "ಸಾಂಪ್ರದಾಯಿಕ ಸಿಹಿತಿಂಡಿ", 30, 80),
+            ("Mysore Bonda", "ಮೈಸೂರು ಬೋಂಡಾ", "Fried snack", "ಕರಿದ ತಿಂಡಿ", 25, 50),
+            ("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Millet-based dish", "ರಾಗಿ ಆಧಾರಿತ ಆಹಾರ", 40, 70),
+            ("Idli Vada", "ಇಡ್ಲಿ ವಡೆ", "Breakfast combination", "ಉಪಹಾರದ ಜೋಡಿ", 30, 60),
+            ("Filter Coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ", "South Indian coffee", "ದಕ್ಷಿಣ ಭಾರತದ ಕಾಫಿ", 20, 40)
+        ],
+        "stays": [
+            ("Budget hotels", "ಕಡಿಮೆ ದರದ ಹೋಟೆಲ್‌ಗಳು", "₹800–₹1,500"),
+            ("Family hotels", "ಕುಟುಂಬ ಹೋಟೆಲ್‌ಗಳು", "₹1,500–₹3,500"),
+            ("Luxury hotels", "ಐಷಾರಾಮಿ ಹೋಟೆಲ್‌ಗಳು", "₹3,500–₹7,000")
+        ]
     },
-    "Deutsch": {
-        "welcome": "Entdecke Orte. Probiere neue Geschmäcker.",
-        "tag": "DEINE SPRACHE, DEINE REISE",
-        "intro": "Entdecke berühmte Speisen und schöne Reiseziele in Karnataka.",
-        "language": "Sprache auswählen",
-        "city": "Stadt auswählen",
-        "food": "Berühmte Speisen",
-        "places": "Sehenswürdigkeiten in der Nähe",
-        "rooms": "Unterkünfte",
-        "maps": "Auf Google Maps ansehen",
-        "about_food": "Entdecke die lokale Küche dieser Stadt.",
-        "about_places": "Entdecke schöne Reiseziele in dieser Stadt.",
-        "about_rooms": "Finde eine komfortable Unterkunft.",
-        "price": "Ungefährer Preis",
-        "distance": "Ungefähre Entfernung",
-        "details": "Details",
-        "select": "Auswählen",
-        "selected": "Ausgewählt",
-        "home": "Deine Reise beginnt hier.",
-        "city_info": "Stadt entdecken",
-        "food_note": "Preise sind Schätzungen.",
-        "distance_note": "Entfernungen ab dem Stadtzentrum.",
-        "room_note": "Zimmerpreise sind Schätzungen.",
-        "food_tab": "Essen",
-        "places_tab": "Orte",
-        "rooms_tab": "Zimmer",
-        "map_tab": "Karte",
-        "welcome_city": "Entdecken",
-        "room_type": "Zimmertyp",
-        "book": "Dieses Zimmer auswählen",
-        "room_selected": "Du hast dieses Zimmer ausgewählt!",
-        "search": "Reiseziel auswählen",
-        "footer": "Für Reisende und Feinschmecker.",
-        "all_cities": "Karnataka entdecken",
-        "city_count": "15 Reiseziele entdecken"
-    },
-    "中文": {
-        "welcome": "探索新地方，品尝当地美食。",
-        "tag": "你的语言，你的旅程",
-        "intro": "探索卡纳塔克邦的特色美食和美丽旅游景点。",
-        "language": "选择语言",
-        "city": "选择城市",
-        "food": "当地特色美食",
-        "places": "附近旅游景点",
-        "rooms": "住宿选择",
-        "maps": "在谷歌地图中查看",
-        "about_food": "探索这座城市的当地美食。",
-        "about_places": "发现这座城市的美丽景点。",
-        "about_rooms": "为你的旅程选择舒适的住宿。",
-        "price": "参考价格",
-        "distance": "大约距离",
-        "details": "详情",
-        "select": "选择",
-        "selected": "已选择",
-        "home": "你的旅程从这里开始。",
-        "city_info": "探索城市",
-        "food_note": "价格仅供参考。",
-        "distance_note": "距离为从市中心出发的估算值。",
-        "room_note": "房间价格仅供参考。",
-        "food_tab": "美食",
-        "places_tab": "景点",
-        "rooms_tab": "客房",
-        "map_tab": "地图",
-        "welcome_city": "开始探索",
-        "room_type": "房间类型",
-        "book": "选择这个房间",
-        "room_selected": "你已选择这个房间！",
-        "search": "选择目的地",
-        "footer": "为旅行者和美食爱好者打造。",
-        "all_cities": "探索卡纳塔克邦",
-        "city_count": "探索15个目的地"
+
+    "Bengaluru": {
+        "emoji": "🏙️",
+        "tag": "Garden City",
+        "tag_kn": "ಉದ್ಯಾನ ನಗರಿ",
+        "description": "Discover gardens, city attractions, shopping and diverse food.",
+        "description_kn": "ಉದ್ಯಾನಗಳು, ನಗರದ ಆಕರ್ಷಣೆಗಳು, ಶಾಪಿಂಗ್ ಮತ್ತು ವಿವಿಧ ಆಹಾರಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
+        "places": [
+            ("Lalbagh Botanical Garden", "ಲಾಲ್‌ಬಾಗ್ ಸಸ್ಯೋದ್ಯಾನ", "Historic botanical garden", "ಐತಿಹಾಸಿಕ ಸಸ್ಯೋದ್ಯಾನ", 5),
+            ("Cubbon Park", "ಕಬ್ಬನ್ ಪಾರ್ಕ್", "Green city park", "ಹಸಿರು ನಗರ ಉದ್ಯಾನ", 3),
+            ("Bangalore Palace", "ಬೆಂಗಳೂರು ಅರಮನೆ", "Royal palace", "ರಾಜಮನೆತನದ ಅರಮನೆ", 5),
+            ("Vidhana Soudha", "ವಿಧಾನಸೌಧ", "Government landmark", "ಸರ್ಕಾರದ ಪ್ರಮುಖ ಕಟ್ಟಡ", 3),
+            ("ISKCON Temple", "ಇಸ್ಕಾನ್ ದೇವಸ್ಥಾನ", "Famous temple", "ಪ್ರಸಿದ್ಧ ದೇವಸ್ಥಾನ", 10)
+        ],
+        "foods": [
+            ("Benne Masala Dosa", "ಬೆಣ್ಣೆ ಮಸಾಲೆ ದೋಸೆ", "Butter-rich dosa", "ಬೆಣ್ಣೆ ಮಸಾಲೆ ದೋಸೆ", 60, 120),
+            ("Thatte Idli", "ತಟ್ಟೆ ಇಡ್ಲಿ", "Soft plate-sized idli", "ಮೃದುವಾದ ತಟ್ಟೆ ಇಡ್ಲಿ", 30, 60),
+            ("Bisi Bele Bath", "ಬಿಸಿ ಬೇಳೆ ಬಾತ್", "Rice and lentil dish", "ಅನ್ನ ಮತ್ತು ಬೇಳೆಯ ಖಾದ್ಯ", 40, 80),
+            ("Mangalore Bajji", "ಮಂಗಳೂರು ಬಜ್ಜಿ", "Fried snack", "ಕರಿದ ತಿಂಡಿ", 30, 60),
+            ("Ragi Mudde", "ರಾಗಿ ಮುದ್ದೆ", "Traditional millet dish", "ಸಾಂಪ್ರದಾಯಿಕ ರಾಗಿ ಖಾದ್ಯ", 40, 80),
+            ("Filter Coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ", "Traditional coffee", "ಸಾಂಪ್ರದಾಯಿಕ ಕಾಫಿ", 20, 45)
+        ],
+        "stays": [
+            ("Hostels and budget stays", "ಹಾಸ್ಟೆಲ್ ಮತ್ತು ಕಡಿಮೆ ದರದ ವಸತಿ", "₹700–₹1,500"),
+            ("Business hotels", "ವ್ಯವಹಾರಿಕ ಹೋಟೆಲ್‌ಗಳು", "₹2,000–₹4,000"),
+            ("Luxury hotels", "ಐಷಾರಾಮಿ ಹೋಟೆಲ್‌ಗಳು", "₹4,000–₹9,000")
+        ]
     }
 }
 
-# ---------------- CITY DATABASE -----------------------
+# ==========================================
+# HEADER
+# ==========================================
 
-# Food prices are indicative estimates in Indian rupees.
-# Distances are approximate road distances from city centres.
+st.markdown("""
+<div class="hero">
+    <h1>🌍 ExploreVibe</h1>
+    <p>Discover Karnataka • Taste Local Food • Find Your Stay</p>
+    <p>ಅನ್ವೇಷಿಸಿ • ರುಚಿಸಿ • ನಿಮ್ಮ ವಸತಿಯನ್ನು ಹುಡುಕಿ</p>
+</div>
+""", unsafe_allow_html=True)
 
-CITIES = {
-    "Bengaluru": {
-        "description": "The vibrant capital of Karnataka, known for gardens, technology and diverse food.",
-        "image": "bengaluru city palace india",
-        "foods": [
-            ("Masala Dosa", 80, "Crispy dosa filled with spiced potato masala.", "masala dosa south indian"),
-            ("Bisi Bele Bath", 100, "A traditional rice, lentil and vegetable dish.", "bisi bele bath"),
-            ("Ragi Mudde", 70, "A traditional nutritious finger millet dish.", "ragi mudde Karnataka")
-        ],
-        "places": [
-            ("Lalbagh Botanical Garden", 5, "Famous botanical garden with beautiful greenery.", "Lalbagh Bangalore garden"),
-            ("Bangalore Palace", 6, "Historic palace with beautiful architecture.", "Bangalore Palace"),
-            ("Cubbon Park", 3, "Popular green park in the city centre.", "Cubbon Park Bangalore")
-        ]
-    }},
-"Mysuru": {
-        "description": "The cultural capital of Karnataka, famous for its royal heritage.",
-        "image": "Mysore palace Karnataka",
-        "foods": [
-            ("Mysore Pak", 50, "A famous traditional sweet from Mysuru.", "Mysore pak sweet"),
-            ("Mysore Masala Dosa", 90, "A crispy dosa with a spicy red chutney.", "Mysore masala dosa"),
-            ("Mysore Bonda", 50, "A popular South Indian fried snack.", "Mysore bonda")
-        ],
-        "places": [
-            ("Mysore Palace", 2, "The iconic royal palace of Mysuru.", "Mysore Palace"),
-            ("Chamundi Hills", 13, "A scenic hill with a famous temple.", "Chamundi hills Mysore"),
-            ("Brindavan Gardens", 21, "Beautiful gardens with musical fountains.", "Brindavan Gardens")
-        ]
-    },
-    "Mangaluru": {
-        "description": "A coastal city known for beaches, temples and seafood.",
-        "image": "Mangalore beach Karnataka",
-        "foods": [
-            ("Neer Dosa", 60, "Soft rice crepes popular in coastal Karnataka.", "neer dosa"),
-            ("Mangalorean Fish Curry", 180, "Traditional coastal fish curry.", "Mangalorean fish curry"),
-            ("Goli Baje", 50, "A soft and crispy local snack.", "goli baje Mangalore")
-        ],
-        "places": [
-            ("Panambur Beach", 10, "A popular beach with sunset views.", "Panambur beach"),
-            ("Tannirbhavi Beach", 9, "A peaceful beach destination.", "Tannirbhavi beach"),
-            ("Kadri Manjunath Temple", 5, "An ancient and important temple.", "Kadri Manjunath temple")
-        ]
-    },
-    "Udupi": {
-        "description": "A coastal destination famous for temples and traditional vegetarian cuisine.",
-        "image": "Udupi Krishna temple Karnataka",
-        "foods": [
-            ("Udupi Sambar", 50, "Traditional aromatic lentil and vegetable curry.", "Udupi sambar"),
-            ("Goli Baje", 50, "A soft local fried snack.", "goli baje"),
-            ("Mangalore Buns", 50, "Sweet fluffy banana puris.", "Mangalore buns")
-        ],
-        "places": [
-            ("Sri Krishna Matha", 2, "A famous historic Krishna temple.", "Udupi Krishna temple"),
-            ("Malpe Beach", 7, "A beautiful beach with water activities.", "Malpe beach"),
-            ("St Mary's Island", 10, "An island known for unusual rock formations.", "St Marys island Udupi")
-        ]
-    },
-    "Shivamogga": {
-        "description": "A green city surrounded by forests, rivers and waterfalls.",
-        "image": "Jog falls Karnataka landscape",
-        "foods": [
-            ("Akki Rotti", 60, "Rice flour flatbread served with chutney.", "akki rotti"),
-            ("Ragi Mudde", 60, "Traditional finger millet balls.", "ragi mudde"),
-            ("Kadubu", 50, "A traditional steamed local dish.", "karnataka kadubu")
-        ],
-        "places": [
-            ("Jog Falls", 105, "One of India's spectacular waterfalls.", "Jog falls Karnataka"),
-            ("Sakrebailu Elephant Camp", 14, "A popular elephant conservation attraction.", "Sakrebailu elephant camp"),
-            ("Tyavarekoppa Lion Safari", 10, "A wildlife safari attraction.", "Tyavarekoppa lion safari")
-        ]
-    },
-    "Ramanagara": {
-        "description": "A scenic destination known for rocky hills and silk production.",
-        "image": "Ramanagara rocky hills Karnataka",
-        "foods": [
-            ("Ragi Mudde", 60, "A traditional millet-based Karnataka dish.", "ragi mudde"),
-            ("Thatte Idli", 40, "Soft and large steamed rice cakes.", "thatte idli"),
-            ("Bisi Bele Bath", 80, "Rice and lentils cooked with vegetables.", "bisi bele bath")
-        ],
-        "places": [
-            ("Ramadevara Betta", 5, "A popular rocky hill and trekking destination.", "Ramadevara betta"),
-            ("Janapada Loka", 6, "A folk culture and heritage museum.", "Janapada Loka Ramanagara"),
-            ("Channapatna", 15, "Famous for traditional wooden toys.", "Channapatna Karnataka")
-        ]
-    },
-    "Pavagada": {
-        "description": "A town in Tumakuru district with a unique dry landscape and rural culture.",
-        "image": "Pavagada Karnataka landscape",
-        "foods": [
-            ("Jolada Rotti", 70, "Traditional sorghum flatbread.", "jolada rotti"),
-            ("Ennegayi", 80, "Stuffed brinjal curry.", "ennegayi Karnataka"),
-            ("Ragi Mudde", 60, "A traditional finger millet dish.", "ragi mudde")
-        ],
-        "places": [
-            ("Pavagada Fort", 2, "Historic fort overlooking the town.", "Pavagada fort"),
-            ("Shani Mahatma Temple", 5, "A well-known local temple.", "Pavagada Shani temple"),
-            ("Madhugiri Fort", 40, "A historic hill fort near the region.", "Madhugiri fort Karnataka")
-        ]
-    },
-    "Chikkamagaluru": {
-        "description": "A hill destination known for coffee plantations and misty mountains.",
-        "image": "Chikmagalur coffee hills",
-        "foods": [
-            ("Malnad Meals", 150, "A traditional meal with regional dishes.", "Malnad Karnataka thali"),
-            ("Akki Rotti", 60, "Rice flour flatbread with chutney.", "akki rotti"),
-            ("Coffee", 40, "Fresh coffee from local plantations.", "south Indian filter coffee")
-        ],
-        "places": [
-            ("Mullayanagiri", 30, "A famous mountain peak in Karnataka.", "Mullayanagiri"),
-            ("Baba Budangiri", 35, "A scenic mountain and pilgrimage destination.", "Baba Budangiri"),
-            ("Jhari Waterfalls", 22, "A beautiful waterfall surrounded by greenery.", "Jhari waterfalls")
-        ]
-    },
-    "Madikeri": {
-        "description": "The beautiful hill town of Coorg, famous for coffee and nature.",
-        "image": "Madikeri Coorg hills",
-        "foods": [
-            ("Coorg Pandi Curry", 250, "A traditional Coorg-style pork curry.", "Coorg pandi curry"),
-            ("Kadambuttu", 70,)
-        ]}
+st.markdown(
+    f"### {T('Your journey starts here ✨', 'ನಿಮ್ಮ ಪ್ರಯಾಣ ಇಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ ✨')}"
+)
+
+st.write(
+    T(
+        "Choose a destination and explore its famous attractions, local food and accommodation options.",
+        "ಒಂದು ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅದರ ಪ್ರಸಿದ್ಧ ತಾಣಗಳು, ಸ್ಥಳೀಯ ಆಹಾರ ಮತ್ತು ವಸತಿ ಆಯ್ಕೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ."
+    )
+)
+
+# ==========================================
+# LOCATION SELECTION
+# ==========================================
+
+st.markdown("---")
+st.subheader(T("📍 Select Your Destination", "📍 ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ"))
+
+city_name = st.selectbox(
+    T("Choose a Karnataka city", "ಕರ್ನಾಟಕದ ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ"),
+    list(cities.keys())
+)
+
+city = cities[city_name]
+
+st.markdown(
+    f"""
+    <div class="info-card">
+        <h2>{city['emoji']} {city_name}</h2>
+        <h4>{city['tag_kn'] if kn else city['tag']}</h4>
+        <p>{city['description_kn'] if kn else city['description']}</p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+# ==========================================
+# TRAVEL TABS
+# ==========================================
+
+tab1, tab2, tab3, tab4 = st.tabs([
+    T("🏞️ Places", "🏞️ ಸ್ಥಳಗಳು"),
+    T("🍽️ Famous Food", "🍽️ ಪ್ರಸಿದ್ಧ ಆಹಾರ"),
+    T("🏨 Stay", "🏨 ವಸತಿ"),
+    T("🧭 Travel Planner", "🧭 ಪ್ರಯಾಣ ಯೋಜನೆ")
+])
+
+# ==========================================
+# PLACES
+# ==========================================
+
+with tab1:
+    st.subheader(T("Famous Places to Visit", "ಭೇಟಿ ನೀಡಬೇಕಾದ ಪ್ರಸಿದ್ಧ ಸ್ಥಳಗಳು"))
+
+    for name, kn_name, desc, kn_desc, distance in city["places"]:
+        st.markdown(
+            f"""
+            <div class="info-card">
+                <h3>📍 {kn_name if kn else name}</h3>
+                <p>{kn_desc if kn else desc}</p>
+                <p class="price">
+                    {T("Approximate distance from city centre:", "ನಗರ ಕೇಂದ್ರದಿಂದ ಅಂದಾಜು ದೂರ:")}
+                    {distance} km
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    st.caption(
+        T(
+            "Distances are approximate and may vary by route and starting point.",
+            "ದೂರವು ಅಂದಾಜು ಮಾತ್ರ. ಮಾರ್ಗ ಮತ್ತು ಪ್ರಾರಂಭದ ಸ್ಥಳದ ಆಧಾರದ ಮೇಲೆ ಬದಲಾಗಬಹುದು."
+        )
+    )
+
+# ==========================================
+# FOOD
+# ==========================================
+
+with tab2:
+    st.subheader(T("Taste the Local Food 😋", "ಸ್ಥಳೀಯ ಆಹಾರವನ್ನು ಸವಿಯಿರಿ 😋"))
+
+    for name, kn_name, desc, kn_desc, low, high in city["foods"]:
+        st.markdown(
+            f"""
+            <div class="info-card">
+                <h3>🍴 {kn_name if kn else name}</h3>
+                <p>{kn_desc if kn else desc}</p>
+                <p class="price">
+                    {T("Approximate price:", "ಅಂದಾಜು ಬೆಲೆ:")}
+                    ₹{low} – ₹{high}
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    st.caption(
+        T(
+            "Prices are estimates per serving and vary by restaurant.",
+            "ಬೆಲೆಗಳು ಒಂದು ಸರ್ವಿಂಗ್‌ಗೆ ಅಂದಾಜು ಮಾತ್ರ. ಹೋಟೆಲ್‌ಗೆ ಅನುಗುಣವಾಗಿ ಬದಲಾಗಬಹುದು."
+        )
+    )
+
+# ==========================================
+# ACCOMMODATION
+# ==========================================
+
+with tab3:
+    st.subheader(T("Find Your Stay 🏨", "ನಿಮ್ಮ ವಸತಿಯನ್ನು ಹುಡುಕಿ 🏨"))
+
+    for name, kn_name, price in city["stays"]:
+        st.markdown(
+            f"""
+            <div class="info-card">
+                <h3>🛏️ {kn_name if kn else name}</h3>
+                <p class="price">
+                    {T("Estimated price per night:", "ಒಂದು ರಾತ್ರಿಯ ಅಂದಾಜು ಬೆಲೆ:")}
+                    {price}
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    st.info(
+        T(
+            "These are accommodation categories and estimated prices, not verified hotel bookings. Check current availability before booking.",
+            "ಇವು ವಸತಿ ವಿಭಾಗಗಳು ಮತ್ತು ಅಂದಾಜು ಬೆಲೆಗಳು ಮಾತ್ರ; ದೃಢೀಕೃತ ಹೋಟೆಲ್ ಬುಕಿಂಗ್‌ಗಳಲ್ಲ. ಬುಕ್ ಮಾಡುವ ಮೊದಲು ಲಭ್ಯತೆಯನ್ನು ಪರಿಶೀಲಿಸಿ."
+        )
+    )
+
+# ==========================================
+# TRAVEL PLANNER
+# ==========================================
+
+with tab4:
+    st.subheader(T("Plan Your Trip ✨", "ನಿಮ್ಮ ಪ್ರಯಾಣವನ್ನು ಯೋಜಿಸಿ ✨"))
+
+    traveller_count = st.number_input(
+        T("Number of travellers", "ಪ್ರಯಾಣಿಕರ ಸಂಖ್ಯೆ"),
+        min_value=1,
+        max_value=20,
+        value=2
+    )
+
+    days = st.number_input(
+        T("Number of days", "ದಿನಗಳ ಸಂಖ್ಯೆ"),
+        min_value=1,
+        max_value=15,
+        value=2
+    )
+
+    budget = st.number_input(
+        T("Your total approximate budget (₹)", "ನಿಮ್ಮ ಒಟ್ಟು ಅಂದಾಜು ಬಜೆಟ್ (₹)"),
+        min_value=500,
+        max_value=500000,
+        value=5000,
+        step=500
+    )
+
+    selected_places = st.multiselect(
+        T("Select places you want to visit", "ನೀವು ಭೇಟಿ ನೀಡಲು ಬಯಸುವ ಸ್ಥಳಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ"),
+        [p[1] if kn else p[0] for p in city["places"]]
+    )
+
+    selected_foods = st.multiselect(
+        T("Select food you want to try", "ನೀವು ಸವಿಯಲು ಬಯಸುವ ಆಹಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ"),
+        [f[1] if kn else f[0] for f in city["foods"]]
+    )
+
+    if st.button(T("Create My Travel Plan 🚀", "ನನ್ನ ಪ್ರಯಾಣ ಯೋಜನೆಯನ್ನು ರಚಿಸಿ 🚀")):
+        st.success(T("Your travel plan is ready!", "ನಿಮ್ಮ ಪ್ರಯಾಣ ಯೋಜನೆ ಸಿದ್ಧವಾಗಿದೆ!"))
+
+        st.markdown(f"""
+        ### {T("Your ExploreVibe Plan", "ನಿಮ್ಮ ExploreVibe ಯೋಜನೆ")}
+
+        - **{T("Destination", "ಗಮ್ಯಸ್ಥಾನ")}:** {city_name}
+        - **{T("Travellers", "ಪ್ರಯಾಣಿಕರು")}:** {traveller_count}
+        - **{T("Days", "ದಿನಗಳು")}:** {days}
+        - **{T("Total budget", "ಒಟ್ಟು ಬಜೆಟ್")}:** ₹{budget:,}
+
+        **{T("Places selected", "ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳಗಳು")}:**
+        """)
+
+        if selected_places:
+            for place in selected_places:
+                st.write("📍", place)
+        else:
+            st.write(T("No places selected.", "ಯಾವುದೇ ಸ್ಥಳ ಆಯ್ಕೆ ಮಾಡಿಲ್ಲ."))
+
+        st.markdown(f"**{T('Foods selected', 'ಆಯ್ಕೆ ಮಾಡಿದ ಆಹಾರಗಳು')}:**")
+
+        if selected_foods:
+            for food in selected_foods:
+                st.write("🍽️", food)
+        else:
+            st.write(T("No foods selected.", "ಯಾವುದೇ ಆಹಾರ ಆಯ್ಕೆ ಮಾಡಿಲ್ಲ."))
+
+        st.info(
+            T(
+                "This is a basic trip plan. Travel, food and room costs should be checked before your journey.",
+                "ಇದು ಮೂಲ ಪ್ರಯಾಣ ಯೋಜನೆ. ಪ್ರಯಾಣ, ಆಹಾರ ಮತ್ತು ಕೊಠಡಿ ವೆಚ್ಚಗಳನ್ನು ಪ್ರಯಾಣಕ್ಕೂ ಮೊದಲು ಪರಿಶೀಲಿಸಿ."
+            )
+        )
+
+# ==========================================
+# FOOTER
+# ==========================================
+
+st.markdown("---")
+
+st.markdown(
+    f"""
+    <div style="text-align:center; padding:20px;">
+        <h3>🌍 ExploreVibe</h3>
+        <p>{T("Explore more. Experience more. Enjoy Karnataka!", "ಹೆಚ್ಚು ಅನ್ವೇಷಿಸಿ. ಹೆಚ್ಚು ಅನುಭವಿಸಿ. ಕರ್ನಾಟಕವನ್ನು ಆನಂದಿಸಿ!")}</p>
+        <p>Made with ❤️ using Python and Streamlit</p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
